@@ -2,7 +2,14 @@
 // $·런타임 import 없는 순수 계층이라 테스트가 직접 import한다.
 import type { PluginOptions } from 'claude-code'
 import { DEFAULT_LANGUAGE, isLanguageOption, type LanguageOption } from './i18n'
-import { DEFAULT_THEME, isThemeName, type ThemeName } from './themes'
+import {
+  type ColorScheme,
+  DEFAULT_COLOR_SCHEME,
+  DEFAULT_THEME,
+  isColorScheme,
+  isThemeName,
+  type ThemeName,
+} from './themes'
 
 export type WidgetId =
   | 'projectInfo'
@@ -62,6 +69,8 @@ function isContextBarWidth(value: unknown): value is number {
 
 export type Settings = {
   theme: ThemeName
+  // 지금은 default 테마만 light판이 있다
+  colorScheme: ColorScheme
   separator: SeparatorName
   // auto는 세션 시작 때 로캘 환경변수로 en·ko 중 하나로 정해진다
   language: LanguageOption
@@ -104,12 +113,14 @@ export function resolveSettings(options: PluginOptions): Settings {
   const disabled = new Set<WidgetId>(typeof disabledText === 'string' ? parseWidgetTokens(disabledText).flat() : [])
 
   const theme = options['theme']
+  const colorScheme = options['colorScheme']
   const separator = options['separator']
   const language = options['language']
   const contextBarWidth = options['contextBarWidth']
 
   return {
     theme: isThemeName(theme) ? theme : DEFAULT_THEME,
+    colorScheme: isColorScheme(colorScheme) ? colorScheme : DEFAULT_COLOR_SCHEME,
     separator: isSeparatorName(separator) ? separator : DEFAULT_SEPARATOR,
     language: isLanguageOption(language) ? language : DEFAULT_LANGUAGE,
     contextBarWidth: isContextBarWidth(contextBarWidth) ? contextBarWidth : DEFAULT_CONTEXT_BAR_WIDTH,

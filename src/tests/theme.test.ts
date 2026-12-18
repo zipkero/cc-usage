@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 import { resolveSettings } from '../hooks/settings'
-import { percentRole, type Role, type Style, THEME_NAMES, THEMES, type ThemeName, tokenRole } from '../hooks/themes'
+import { percentRole, resolveTheme, type Role, type Style, THEME_NAMES, THEMES, type ThemeName, tokenRole } from '../hooks/themes'
 import { buildLines, type Part, renderWidget, type Snapshot } from '../hooks/widgets'
 
 // deprecated-go render.go의 themes 표에서 SGR 코드를 그대로 옮겼다
@@ -62,6 +62,50 @@ describe('THEMES', () => {
       accent: { color: '#ffd787' },
       barEmpty: { color: '#585858' },
     })
+  })
+})
+
+describe('colorScheme', () => {
+  const LIGHT_DEFAULT = {
+    model: { color: '#0087af' },
+    folder: { color: '#af8700' },
+    branch: { color: '#d7005f' },
+    safe: { color: '#5f8700' },
+    warning: { color: '#af8700' },
+    danger: { color: '#d70000' },
+    secondary: { color: '#626262' },
+    accent: { color: '#af8700' },
+    barEmpty: { color: '#b2b2b2' },
+  }
+
+  test('default의 light는 같은 색조의 진한 xterm 256색 hex다', () => {
+    expect(resolveTheme('default', 'light')).toEqual(LIGHT_DEFAULT)
+  })
+
+  test('dark는 모든 테마에서 원래 표 그대로다', () => {
+    for (const name of THEME_NAMES) expect(resolveTheme(name, 'dark')).toBe(THEMES[name])
+  })
+
+  test('default 밖의 테마는 light여도 원래 표 그대로다', () => {
+    for (const name of THEME_NAMES.filter((n) => n !== 'default')) {
+      expect(resolveTheme(name, 'light')).toBe(THEMES[name])
+    }
+  })
+
+  test('없거나 모르는 값이면 dark다', () => {
+    expect(resolveSettings({}).colorScheme).toBe('dark')
+    expect(resolveSettings({ colorScheme: 'light' }).colorScheme).toBe('light')
+    expect(resolveSettings({ colorScheme: 'Light' }).colorScheme).toBe('dark')
+    expect(resolveSettings({ colorScheme: 1 }).colorScheme).toBe('dark')
+  })
+
+  test('default에 light면 위젯이 light 표의 색으로 그려진다', () => {
+    const st = resolveSettings({ colorScheme: 'light' })
+    expect(renderWidget('model', snap(40, 12), st)).toEqual([{ text: '◆ claude-opus-5-5', ...LIGHT_DEFAULT.model }])
+    expect(renderWidget('rateLimit5h', snap(40, 90), st)?.slice(0, 2)).toEqual([
+      { text: '5h: ', ...LIGHT_DEFAULT.secondary },
+      { text: '90%', ...LIGHT_DEFAULT.danger },
+    ])
   })
 })
 

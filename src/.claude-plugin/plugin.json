@@ -1,6 +1,6 @@
 {
   "name": "cc-usage-mod",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "Shows project, model, context, cost and rate limits in a band above the Claude Code prompt",
   "author": {
     "name": "zipkero"
@@ -25,6 +25,13 @@
       "description": "Color theme of the band. Context and rate limit percentages use the theme's safe color up to 50%, warning up to 80%, and danger above.",
       "options": ["default", "minimal", "catppuccin", "dracula", "gruvbox", "nord", "tokyoNight", "solarized"],
       "default": "default"
+    },
+    "colorScheme": {
+      "type": "string",
+      "title": "Color scheme",
+      "description": "Background the default theme's colors are made for: dark (pastel colors) or light (deeper colors of the same hues). Other themes are dark-background palettes and ignore it. Claude Code does not tell plugins its light or dark mode, so change this when you change modes.",
+      "options": ["dark", "light"],
+      "default": "dark"
     },
     "separator": {
       "type": "string",
