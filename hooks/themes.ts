@@ -118,6 +118,35 @@ export const THEMES: Readonly<Record<ThemeName, Theme>> = {
   },
 }
 
+// default의 라이트 배경판 — mods API가 light/dark를 알려 주지 않아 colorScheme 설정으로 고른다.
+// 위 default와 같은 색조를 흰 배경에서 읽히도록 어둡게 한 xterm 256색이다.
+// 나머지 테마는 원래 어두운 배경용 팔레트라 라이트판을 두지 않는다.
+const DEFAULT_LIGHT: Theme = {
+  model: { color: '#0087af' }, // 31
+  folder: { color: '#af8700' }, // 136
+  branch: { color: '#d7005f' }, // 161
+  safe: { color: '#5f8700' }, // 64
+  warning: { color: '#af8700' }, // 136
+  danger: { color: '#d70000' }, // 160
+  secondary: { color: '#626262' }, // 241
+  accent: { color: '#af8700' }, // 136
+  barEmpty: { color: '#b2b2b2' }, // 249
+}
+
+export const COLOR_SCHEMES = ['dark', 'light'] as const
+
+export type ColorScheme = (typeof COLOR_SCHEMES)[number]
+
+export const DEFAULT_COLOR_SCHEME: ColorScheme = 'dark'
+
+export function isColorScheme(value: unknown): value is ColorScheme {
+  return typeof value === 'string' && (COLOR_SCHEMES as readonly string[]).includes(value)
+}
+
+export function resolveTheme(name: ThemeName, scheme: ColorScheme): Theme {
+  return name === 'default' && scheme === 'light' ? DEFAULT_LIGHT : THEMES[name]
+}
+
 export function isThemeName(value: unknown): value is ThemeName {
   return typeof value === 'string' && (THEME_NAMES as readonly string[]).includes(value)
 }

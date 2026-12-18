@@ -4,7 +4,7 @@ import type { SessionRateLimit, SessionUsage } from 'claude-code'
 import { formatTimeRemaining, type Language, TRANSLATIONS } from './i18n'
 import { baseName, compressHome, PATH_MAX, shrinkPath } from './paths'
 import type { SeparatorName, Settings, WidgetId } from './settings'
-import { percentRole, type Role, type Theme, THEMES, tokenRole } from './themes'
+import { percentRole, resolveTheme, type Role, type Theme, tokenRole } from './themes'
 import { wrapLine } from './width'
 
 // session.measure 입력에는 startedAt이 없어 SessionUsage 전체를 담을 수 없다
@@ -57,7 +57,7 @@ const RATE_LIMIT_KINDS: Partial<Record<WidgetId, { kind: string; label: (lang: L
 
 // null은 데이터가 없어 그 위젯을 생략한다는 뜻이다
 export function renderWidget(id: WidgetId, s: Snapshot, settings: Settings): Part[] | null {
-  const theme = THEMES[settings.theme]
+  const theme = resolveTheme(settings.theme, settings.colorScheme)
   switch (id) {
     case 'projectInfo':
       return s.root ? projectWidget(shrinkPath(compressHome(s.root, s.homes), PATH_MAX), s.branch, theme) : null
