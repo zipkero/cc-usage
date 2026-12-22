@@ -45,6 +45,7 @@ v0.6.0부터 그 바이너리가 배포되지 않으므로, `settings.json`에�
 | `projectInfo` | `P` | 프로젝트 경로 (브랜치) | 홈은 `~`로 줄이고, 50자를 넘으면 `~/…/cc-usage`처럼 줄인다 |
 | `projectName` | `N` | 프로젝트 디렉토리 이름 (브랜치) | 셸에서 `cd`해도 세션 root 기준이다 |
 | `repoInfo` | `G` | 저장소 `owner/name` | origin remote가 없거나 읽을 수 없으면 생략 |
+| `worktree` | `W` | 연결된 git worktree의 이름 (브랜치), 아니면 브랜치만 | 둘 다 읽을 수 없으면 생략 |
 | `model` | `M` | 모델 id | 앞 기호: opus `◆`, sonnet `◇`, haiku `○`, fable `◈`, mythos `◎`, 그 밖 `●` |
 | `context` | `C` | 컨텍스트 막대·퍼센트·토큰 수 | 첫 응답 전에는 빈 막대와 `-` |
 | `cost` | `$` | 세션 누적 비용 | |
@@ -77,7 +78,7 @@ v0.6.0부터 그 바이너리가 배포되지 않으므로, `settings.json`에�
 | 키 | 기본값 | 설명 |
 |----|--------|------|
 | `layout` | `NMC$R7L` | 줄마다 그릴 위젯. 줄은 `\|`로, 줄 안의 토큰은 쉼표나 공백으로 나눈다. 토큰이 위젯 ID면 그 위젯이고, 아니면 글자마다 위 표의 문자로 읽는다. 모르는 글자는 무시하고, 결과가 비면 기본값을 쓴다. 예: `PMC$\|R7L`, `projectInfo, model \| rateLimit5h rateLimit7d` |
-| `appLayout` | `CR7L$` | 터미널이 아닌 화면에 그릴 위젯. 적는 법은 `layout`과 같다. `theme`, `colorScheme`은 이 화면에 적용되지 않고 색은 앱의 테마를 따른다 |
+| `appLayout` | `WCR7L$` | 터미널이 아닌 화면에 그릴 위젯. 적는 법은 `layout`과 같다. `theme`, `colorScheme`은 이 화면에 적용되지 않고 색은 앱의 테마를 따른다 |
 | `disabledWidgets` | (없음) | `layout`이나 `appLayout`에 있어도 숨길 위젯. 문자나 위젯 ID를 쉼표·공백·`\|`로 나눠 적는다. 예: `$, rateLimit7d` |
 | `theme` | `default` | `default`, `minimal`, `catppuccin`, `dracula`, `gruvbox`, `nord`, `tokyoNight`, `solarized` |
 | `colorScheme` | `dark` | `default` 테마의 색을 맞출 배경. `dark`(파스텔), `light`(같은 색조의 진한 색) |

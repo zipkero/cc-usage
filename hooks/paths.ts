@@ -59,6 +59,13 @@ export function baseName(path: string): string {
   return path.split(SEPARATORS).filter(Boolean).pop() ?? path
 }
 
+// `git rev-parse --git-dir --git-common-dir --show-toplevel` 출력에서 연결된 worktree의 이름을 뽑는다.
+// 연결된 worktree만 git-dir과 공용 git-dir이 다르다. 그 밖에는 빈 문자열이다.
+export function parseWorktreeName(stdout: string): string {
+  const [gitDir, commonDir, top] = stdout.split(/\r?\n/)
+  return gitDir && commonDir && top && gitDir !== commonDir ? baseName(top) : ''
+}
+
 // origin remote URL에서 마지막 두 경로 조각을 owner/name으로 뽑는다.
 // https://host/owner/name(.git), git@host:owner/name(.git), ssh://…/owner/name(.git)만 받고 나머지는 null이다.
 export function parseRemoteSlug(url: string): string | null {
