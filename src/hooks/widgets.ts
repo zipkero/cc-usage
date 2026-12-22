@@ -49,7 +49,7 @@ export const SEPARATORS: Readonly<Record<SeparatorName, readonly Part[]>> = {
 }
 
 // spend는 Go 판에 없던 위젯이라 locale 표에 라벨이 없고 두 언어 모두 spend다
-const RATE_LIMIT_KINDS: Partial<Record<WidgetId, { kind: string; label: (lang: Language) => string }>> = {
+export const RATE_LIMIT_KINDS: Partial<Record<WidgetId, { kind: string; label: (lang: Language) => string }>> = {
   rateLimit5h: { kind: 'five_hour', label: (lang) => TRANSLATIONS[lang].labels.fiveH },
   rateLimit7d: { kind: 'seven_day', label: (lang) => TRANSLATIONS[lang].labels.sevenD },
   spendLimit: { kind: 'spend_limit', label: () => 'spend' },
@@ -152,7 +152,7 @@ function rateLimitWidget(rl: SessionRateLimit, label: string, s: Snapshot, theme
 }
 
 // format.go의 formatTokens와 같은 규칙
-function formatTokens(n: number): string {
+export function formatTokens(n: number): string {
   if (n < 1000) return String(Math.max(0, n))
   if (n < 1_000_000) {
     const v = n / 1000

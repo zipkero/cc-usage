@@ -1,10 +1,11 @@
 // cc-usage band를 프롬프트 위(AbovePrompt)에 그린다 — 줄 구성은 userConfig의 layout·disabledWidgets를 따른다.
 // 데이터 출처는 stdin이 아니라 mods API다 — $.session.usage()가 status line과 같은 수치를 준다.
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
+import { type AppItem, buildAppRows } from './app'
 import { type Language, resolveLanguage } from './i18n'
 import { parseRemoteSlug } from './paths'
 import { isActive, resolveSettings } from './settings'
-import { buildLines, type Figures, type Part } from './widgets'
+import { buildLines, type Figures, type Part, SEPARATORS } from './widgets'
 
 // 리셋 카운트다운과 브랜치를 세션이 쉬는 동안에도 갱신하는 주기
 const TICK_MS = 30_000
@@ -68,9 +69,49 @@ export function register(on: On, options: PluginOptions) {
     const branch = entry?.branch ?? ''
     const repoSlug = entry?.repoSlug ?? null
     const now = await $.clock.now()
+    const snapshot = { usage, model, root, branch, repoSlug, homes, language, now }
+
+    if (e.surface !== 'terminal') {
+      const appRows = buildAppRows(snapshot, settings)
+      if (appRows.length === 0) return next(e)
+
+      const track = (width: number, fill: number, color: string) =>
+        Box({
+          width,
+          height: 0.4,
+          backgroundColor: 'promptBorder',
+          children: fill > 0 ? [Box({ width: fill + '%', height: 0.4, backgroundColor: color })] : [],
+        })
+      const itemOf = (item: AppItem) => {
+        if (item.kind === 'text') return Text({ ...(item.color ? { color: item.color } : { dimColor: true }), children: [item.text] })
+        const value = item.percent === null ? '-' : item.percent + '%'
+        return Box({
+          alignItems: 'center',
+          gap: 'xs',
+          children: [
+            ...(item.label ? [Text({ dimColor: true, children: [item.label] })] : []),
+            track(item.width, item.fill, item.color ?? 'inactive'),
+            Text({ ...(item.color && { color: item.color }), children: [value] }),
+            ...(item.note ? [Text({ ...(item.noteColor ? { color: item.noteColor } : { dimColor: true }), children: [item.note] })] : []),
+          ],
+        })
+      }
+      // 간격은 Box의 gap이 만들므로 구분자의 공백은 버린다
+      const mark = SEPARATORS[settings.separator].map((p) => p.text).join('').trim()
+      // 구분자를 앞 항목에 묶어 두어야 줄이 넘어가도 새 줄이 구분자로 시작하지 않는다
+      const withMark = (item: AppItem, i: number, row: AppItem[]) => {
+        if (!mark || i === row.length - 1) return itemOf(item)
+        return Box({ alignItems: 'center', gap: 'xs', children: [itemOf(item), Text({ dimColor: true, children: [mark] })] })
+      }
+      const children = appRows.map((row) =>
+        Box({ flexWrap: 'wrap', alignItems: 'center', columnGap: mark ? 'xs' : 'sm', children: row.map(withMark) }),
+      )
+      return Box({ flexDirection: 'column', paddingX: 'sm', children })
+    }
+
     // Box의 paddingLeft 1칸을 뺀 폭이 줄마다 쓸 수 있는 표시폭이다
     const budget = e.props.bodyColumns - 1
-    const lines = buildLines({ usage, model, root, branch, repoSlug, homes, language, now }, settings, budget)
+    const lines = buildLines(snapshot, settings, budget)
     if (lines.length === 0) return next(e)
 
     const textOf = (p: Part) =>

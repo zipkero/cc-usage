@@ -19,6 +19,7 @@ src/                          plugin 루트 (--plugin-dir ./src)
   hooks/register.ts           hooks module — $ 호출·hook 등록·세션 상태, AbovePrompt band 렌더
   hooks/settings.ts           userConfig(options) → 설정 해석, layout·disabledWidgets 파싱
   hooks/widgets.ts            스냅샷 + 설정 → 위젯별 Text 조각과 줄 구성
+  hooks/app.ts                터미널이 아닌 화면(데스크톱 앱)에 그릴 막대·글자 항목
   hooks/themes.ts             테마 8종의 역할별 색 표, 퍼센트 색 판정
   hooks/i18n.ts               en/ko 라벨·시간 단위, 로캘 판정, 남은 시간 포맷
   hooks/width.ts              표시폭 계산과 band 폭에 맞춘 줄 맞춤
