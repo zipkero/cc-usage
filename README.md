@@ -53,7 +53,8 @@ v0.6.0부터 그 바이너리가 배포되지 않으므로, `settings.json`에�
 | `spendLimit` | `L` | spend limit | 위와 같음 |
 
 데이터가 없는 위젯은 생략한다.
-퍼센트는 50% 이하 safe, 80% 이하 warning, 그 초과 danger 색이다.
+데스크톱 앱처럼 터미널이 아닌 화면에서는 `appLayout`의 위젯을 그리고, 컨텍스트와 한도는 글자 대신 얇은 막대로 보인다.
+퍼센트는 50% 이하 safe, 80% 이하 warning, 그 초과 danger 색이고, 터미널이 아닌 화면에서는 막대도 같은 색이다.
 줄이 band 폭보다 길면 넘치는 위젯부터 다음 줄로 넘기고, 위젯 하나만으로도 넘치면 가운데를 `…`로 줄인다.
 
 턴이 끝날 때와 rate limit이 움직일 때 갱신하고, 세션이 쉬는 동안에는 30초마다 갱신한다.
@@ -76,12 +77,15 @@ v0.6.0부터 그 바이너리가 배포되지 않으므로, `settings.json`에�
 | 키 | 기본값 | 설명 |
 |----|--------|------|
 | `layout` | `NMC$R7L` | 줄마다 그릴 위젯. 줄은 `\|`로, 줄 안의 토큰은 쉼표나 공백으로 나눈다. 토큰이 위젯 ID면 그 위젯이고, 아니면 글자마다 위 표의 문자로 읽는다. 모르는 글자는 무시하고, 결과가 비면 기본값을 쓴다. 예: `PMC$\|R7L`, `projectInfo, model \| rateLimit5h rateLimit7d` |
-| `disabledWidgets` | (없음) | `layout`에 있어도 숨길 위젯. 문자나 위젯 ID를 쉼표·공백·`\|`로 나눠 적는다. 예: `$, rateLimit7d` |
+| `appLayout` | `CR7L$` | 터미널이 아닌 화면에 그릴 위젯. 적는 법은 `layout`과 같다. `theme`, `colorScheme`은 이 화면에 적용되지 않고 색은 앱의 테마를 따른다 |
+| `disabledWidgets` | (없음) | `layout`이나 `appLayout`에 있어도 숨길 위젯. 문자나 위젯 ID를 쉼표·공백·`\|`로 나눠 적는다. 예: `$, rateLimit7d` |
 | `theme` | `default` | `default`, `minimal`, `catppuccin`, `dracula`, `gruvbox`, `nord`, `tokyoNight`, `solarized` |
 | `colorScheme` | `dark` | `default` 테마의 색을 맞출 배경. `dark`(파스텔), `light`(같은 색조의 진한 색) |
 | `separator` | `pipe` | 위젯 사이 구분자. `pipe`(`│`), `dot`(`·`), `arrow`(`›`), `space`(공백 두 칸) |
 | `language` | `auto` | rate limit 라벨과 남은 시간의 언어. `en`(5h, 7d, 1d 2h), `ko`(5시간, 7일, 1일 2시간). `auto`는 `LC_ALL`·`LC_MESSAGES`·`LANG`이 `ko`로 시작하면 한국어다 |
-| `contextBarWidth` | `8` | 컨텍스트 막대 칸 수. 1–40 정수이고, 범위 밖이나 소수면 8 |
+| `contextBarWidth` | `8` | 터미널의 컨텍스트 막대 칸 수. 1–40 정수이고, 범위 밖이나 소수면 8 |
+| `appBarWidth` | `7` | 터미널이 아닌 화면의 컨텍스트 막대 폭(칸). 1–40 정수이고, 범위 밖이나 소수면 7 |
+| `appLimitBarWidth` | `5` | 터미널이 아닌 화면의 5시간·7일·지출 한도 막대 폭(칸). 1–40 정수이고, 범위 밖이나 소수면 5 |
 
 `default`는 `colorScheme`으로 배경에 맞는 색을 고른다.
 Claude Code가 plugin에 라이트·다크 모드를 알려 주지 않으므로, 라이트 모드를 쓸 때는 `colorScheme`을 `light`로 바꾼다.

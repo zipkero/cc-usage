@@ -41,6 +41,9 @@ const WIDGET_IDS: ReadonlySet<string> = new Set<string>(Object.values(PRESET_CHA
 // v0.6.2의 고정 순서(프로젝트 이름 │ 모델 │ 컨텍스트 │ 비용 │ 5h │ 7d │ spend)와 같다
 export const DEFAULT_LAYOUT = 'NMC$R7L'
 
+// 앱에서는 사용량만 그린다 — 프로젝트·모델까지 늘어놓으면 한도 경고가 묻힌다
+export const DEFAULT_APP_LAYOUT = 'CR7L$'
+
 // Go 판 config.go의 separator 선택지와 같다
 export const SEPARATOR_NAMES = ['pipe', 'dot', 'arrow', 'space'] as const
 
@@ -55,15 +58,18 @@ function isSeparatorName(value: unknown): value is SeparatorName {
 // Go 판 config.go의 막대 폭 기본값·범위와 같다.
 // manifest에 min·max를 두면 범위 밖 저장값이 모듈 로드를 막으므로 여기서 검증한다.
 export const DEFAULT_CONTEXT_BAR_WIDTH = 8
-const MIN_CONTEXT_BAR_WIDTH = 1
-const MAX_CONTEXT_BAR_WIDTH = 40
+// 앱은 한도마다 막대를 그려 터미널 폭 그대로면 줄이 길어진다
+export const DEFAULT_APP_BAR_WIDTH = 7
+export const DEFAULT_APP_LIMIT_BAR_WIDTH = 5
+const MIN_BAR_WIDTH = 1
+const MAX_BAR_WIDTH = 40
 
-function isContextBarWidth(value: unknown): value is number {
+function isBarWidth(value: unknown): value is number {
   return (
     typeof value === 'number' &&
     Number.isInteger(value) &&
-    value >= MIN_CONTEXT_BAR_WIDTH &&
-    value <= MAX_CONTEXT_BAR_WIDTH
+    value >= MIN_BAR_WIDTH &&
+    value <= MAX_BAR_WIDTH
   )
 }
 
@@ -76,7 +82,12 @@ export type Settings = {
   language: LanguageOption
   // 컨텍스트 막대 칸 수(1–40 정수)
   contextBarWidth: number
+  // 터미널이 아닌 화면의 컨텍스트 막대와 한도 막대 칸 수(1–40 정수)
+  appBarWidth: number
+  appLimitBarWidth: number
   lines: WidgetId[][]
+  // 터미널이 아닌 화면의 배치
+  appLines: WidgetId[][]
   disabled: ReadonlySet<WidgetId>
 }
 
@@ -102,11 +113,15 @@ export function parseWidgetTokens(text: string): WidgetId[][] {
   return lines
 }
 
+function resolveLayout(value: unknown, fallback: string): WidgetId[][] {
+  const lines = typeof value === 'string' ? parseWidgetTokens(value) : []
+  return lines.length > 0 ? lines : parseWidgetTokens(fallback)
+}
+
 // 항목마다 따로 검증해 틀린 항목만 기본값으로 돌린다
 export function resolveSettings(options: PluginOptions): Settings {
-  const layout = options['layout']
-  let lines = typeof layout === 'string' ? parseWidgetTokens(layout) : []
-  if (lines.length === 0) lines = parseWidgetTokens(DEFAULT_LAYOUT)
+  const lines = resolveLayout(options['layout'], DEFAULT_LAYOUT)
+  const appLines = resolveLayout(options['appLayout'], DEFAULT_APP_LAYOUT)
 
   // 끄기 목록은 줄 구분 없이 하나의 집합이다
   const disabledText = options['disabledWidgets']
@@ -117,19 +132,24 @@ export function resolveSettings(options: PluginOptions): Settings {
   const separator = options['separator']
   const language = options['language']
   const contextBarWidth = options['contextBarWidth']
+  const appBarWidth = options['appBarWidth']
+  const appLimitBarWidth = options['appLimitBarWidth']
 
   return {
     theme: isThemeName(theme) ? theme : DEFAULT_THEME,
     colorScheme: isColorScheme(colorScheme) ? colorScheme : DEFAULT_COLOR_SCHEME,
     separator: isSeparatorName(separator) ? separator : DEFAULT_SEPARATOR,
     language: isLanguageOption(language) ? language : DEFAULT_LANGUAGE,
-    contextBarWidth: isContextBarWidth(contextBarWidth) ? contextBarWidth : DEFAULT_CONTEXT_BAR_WIDTH,
+    contextBarWidth: isBarWidth(contextBarWidth) ? contextBarWidth : DEFAULT_CONTEXT_BAR_WIDTH,
+    appBarWidth: isBarWidth(appBarWidth) ? appBarWidth : DEFAULT_APP_BAR_WIDTH,
+    appLimitBarWidth: isBarWidth(appLimitBarWidth) ? appLimitBarWidth : DEFAULT_APP_LIMIT_BAR_WIDTH,
     lines,
+    appLines,
     disabled,
   }
 }
 
-// 끈 위젯을 뺀 유효 배치에 id가 있는지 본다
+// 끈 위젯을 뺀 유효 배치(터미널과 앱 모두)에 id가 있는지 본다
 export function isActive(settings: Settings, id: WidgetId): boolean {
-  return !settings.disabled.has(id) && settings.lines.some((line) => line.includes(id))
+  return !settings.disabled.has(id) && [...settings.lines, ...settings.appLines].some((line) => line.includes(id))
 }
