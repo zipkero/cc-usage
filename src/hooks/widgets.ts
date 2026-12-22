@@ -17,6 +17,8 @@ export type Snapshot = {
   root: string
   // 빈 문자열이면 브랜치 괄호를 생략한다
   branch: string
+  // 연결된 git worktree의 이름 — 기본 작업 폴더거나 읽지 못했으면 빈 문자열이다
+  worktree: string
   // origin remote의 owner/name — null이면 repoInfo를 생략한다
   repoSlug: string | null
   // 홈 압축 후보(HOME, USERPROFILE 순), 없으면 경로를 그대로 보인다
@@ -65,6 +67,9 @@ export function renderWidget(id: WidgetId, s: Snapshot, settings: Settings): Par
       return s.root ? projectWidget(baseName(s.root), s.branch, theme) : null
     case 'repoInfo':
       return s.repoSlug ? [paint(s.repoSlug, theme, 'secondary')] : null
+    case 'worktree':
+      if (s.worktree) return projectWidget(s.worktree, s.branch, theme)
+      return s.branch ? [paint(s.branch, theme, 'branch')] : null
     case 'model':
       return s.model ? modelWidget(s.model, theme) : null
     case 'context':

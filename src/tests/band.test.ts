@@ -272,15 +272,13 @@ test(
     const ui = await mountBand($)
     expect(rows(await ui.drawn())).toEqual(['~/work/cc-usage (main) │ cc-usage (main)'])
     expect(calls.run.length).toBeGreaterThan(0)
-    for (const call of calls.run) {
-      expect(call).toEqual({ argv: ['git', 'branch', '--show-current'], cwd: HOME_ROOT })
-    }
+    for (const call of calls.run) expect(call.cwd).toBe(HOME_ROOT)
   },
 )
 
 // 브랜치 조회 빈도 제한 (SPEC §5.12): 같은 root에서 git·session.repo는 5초 안에 한 번이다
 
-const gitCalls = (calls: { run: { argv: readonly string[] }[] }) => calls.run.filter((c) => c.argv[0] === 'git').length
+const gitCalls = (calls: { run: { argv: readonly string[] }[] }) => calls.run.filter((c) => c.argv[1] === 'branch').length
 
 test(
   '5초 안의 갱신은 git·session.repo를 다시 부르지 않고 5초가 지나면 한 번 더 부른다',
@@ -361,8 +359,8 @@ for (const [label, git] of GIT_FAILURES) {
 }
 
 test(
-  'projectInfo·projectName이 유효 배치에 없으면 git을 실행하지 않는다',
-  { options: { layout: 'PNM|C', disabledWidgets: 'projectInfo N' } },
+  'projectInfo·projectName·worktree가 유효 배치에 없으면 git을 실행하지 않는다',
+  { options: { layout: 'PNM|C', disabledWidgets: 'projectInfo N W' } },
   async ($, on) => {
     const calls = stubProject(on)
     const ui = await mountBand($)

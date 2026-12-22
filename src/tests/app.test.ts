@@ -1,6 +1,7 @@
-import type { On, PluginOptions, SessionUsage } from 'claude-code'
+import type { On, PluginOptions, ProcessRunResult, SessionUsage } from 'claude-code'
 import { describe, expect, mock, test, type Engine } from 'claude-code/testing'
 import { buildAppRows } from '../hooks/app'
+import { parseWorktreeName } from '../hooks/paths'
 import { resolveSettings } from '../hooks/settings'
 import type { Snapshot } from '../hooks/widgets'
 
@@ -17,6 +18,7 @@ function snapshot(over: Partial<Snapshot> = {}, percents: { context?: number; fi
     model: 'claude-opus-5-5',
     root: '/work/cc-usage',
     branch: 'main',
+    worktree: '',
     repoSlug: null,
     homes: [],
     language: 'en',
@@ -31,6 +33,7 @@ describe('buildAppRows', () => {
   test('기본 배치는 사용량만, 50% 이하는 success 색으로 만든다', () => {
     expect(rowsOf(snapshot())).toEqual([
       [
+        { kind: 'text', text: 'main' },
         { kind: 'meter', label: '', percent: 40, fill: 40, width: 7, color: 'success', note: '80K' },
         { kind: 'meter', label: '5h', percent: 12, fill: 12, width: 5, color: 'success', note: '(2h 25m)' },
         { kind: 'text', text: '$1.23', color: 'suggestion' },
@@ -85,10 +88,18 @@ describe('buildAppRows', () => {
     expect(noteOf(512_000)[1]).toBe('success')
   })
 
+  test('worktree 위젯은 worktree 이름 (브랜치), worktree가 아니면 브랜치만, 둘 다 없으면 생략이다', () => {
+    const textOf = (over: Partial<Snapshot>) => rowsOf(snapshot(over), { appLayout: 'W' })
+    expect(textOf({ worktree: 'fix-band', branch: 'claude/fix-band' })).toEqual([[{ kind: 'text', text: 'fix-band (claude/fix-band)' }]])
+    expect(textOf({ worktree: 'fix-band', branch: '' })).toEqual([[{ kind: 'text', text: 'fix-band' }]])
+    expect(textOf({})).toEqual([[{ kind: 'text', text: 'main' }]])
+    expect(textOf({ branch: '' })).toEqual([])
+  })
+
   test('첫 응답 전에는 컨텍스트 값이 없고, 사용량이 없으면 줄도 없다', () => {
     const usage = { context: { tokens: undefined, window: 200_000, percent: undefined }, rateLimits: [] } as never
-    expect(rowsOf(snapshot({ usage }))).toEqual([[{ kind: 'meter', label: '', percent: null, fill: 0, width: 7, note: '' }]])
-    expect(rowsOf(snapshot({ usage: null }))).toEqual([])
+    expect(rowsOf(snapshot({ usage }), { appLayout: 'C' })).toEqual([[{ kind: 'meter', label: '', percent: null, fill: 0, width: 7, note: '' }]])
+    expect(rowsOf(snapshot({ usage: null, branch: '' }))).toEqual([])
   })
 
   test('appLayout의 줄과 순서를 따르고 disabledWidgets는 뺀다', () => {
@@ -122,6 +133,25 @@ const PROPS = {
   scroll: { offset: 0, bodyRows: 20 },
   view: {},
 }
+
+test('git-dir이 공용 git-dir과 다를 때만 worktree 이름을 뽑는다', () => {
+  expect(parseWorktreeName('/r/.git/worktrees/x\n/r/.git\n/wt/fix-band\n')).toBe('fix-band')
+  expect(parseWorktreeName('/r/.git\n/r/.git\n/r\n')).toBe('')
+  expect(parseWorktreeName('')).toBe('')
+})
+
+test('데스크톱은 연결된 worktree의 이름과 브랜치를 맨 앞에 그린다', async ($, on) => {
+  on('process.run', async (_$, e) => ({
+    value: {
+      exitCode: 0,
+      stdout: e.argv[1] === 'branch' ? 'claude/fix-band\n' : '/r/.git/worktrees/x\n/r/.git\n/wt/fix-band\n',
+      stderr: '',
+    } as ProcessRunResult,
+  }))
+  const drawn = await drawnOn($, on, 'desktop')
+  expect(drawn).toContain('"fix-band (claude/fix-band)"')
+  expect(drawn.indexOf('fix-band')).toBeLessThan(drawn.indexOf('40%'))
+})
 
 async function drawnOn($: Engine, on: On, surface: 'terminal' | 'desktop') {
   mock.clock(on)

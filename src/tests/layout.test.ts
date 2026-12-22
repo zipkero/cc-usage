@@ -90,6 +90,7 @@ const SNAP: Snapshot = {
   model: 'claude-opus-5-5',
   root: '/work/cc-usage',
   branch: 'main',
+  worktree: '',
   repoSlug: 'zipke/cc-usage',
   homes: ['/work'],
   language: 'en',

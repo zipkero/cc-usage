@@ -156,6 +156,7 @@ function snap(percent: number | undefined, rate: number, tokens = 80_000): Snaps
     model: 'claude-opus-5-5',
     root: '/work/cc-usage',
     branch: 'main',
+    worktree: '',
     repoSlug: 'zipke/cc-usage',
     homes: [],
     language: 'en',

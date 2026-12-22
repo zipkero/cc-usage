@@ -3,7 +3,7 @@
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 import { type AppItem, buildAppRows } from './app'
 import { type Language, resolveLanguage } from './i18n'
-import { parseRemoteSlug } from './paths'
+import { parseRemoteSlug, parseWorktreeName } from './paths'
 import { isActive, resolveSettings } from './settings'
 import { buildLines, type Figures, type Part, SEPARATORS } from './widgets'
 
@@ -19,17 +19,18 @@ let root = ''
 let homes: string[] = []
 let language: Language = 'en'
 
-// root 하나의 브랜치·remote 조회 결과다. checkedAt은 조회를 시작한 $.clock.now() 시각이다.
-type RootEntry = { branch: string; repoSlug: string | null; checkedAt: number; pending?: Promise<void> }
+// root 하나의 브랜치·worktree·remote 조회 결과다. checkedAt은 조회를 시작한 $.clock.now() 시각이다.
+type RootEntry = { branch: string; worktree: string; repoSlug: string | null; checkedAt: number; pending?: Promise<void> }
 
 // 무엇을 조회할지와 root별 결과 — 플러그인을 다시 로드하면 새로 만든다
-type Lookup = { withBranch: boolean; withRepo: boolean; cache: Map<string, RootEntry> }
+type Lookup = { withBranch: boolean; withWorktree: boolean; withRepo: boolean; cache: Map<string, RootEntry> }
 
 export function register(on: On, options: PluginOptions) {
   // 옵션이 바뀌면 엔진이 플러그인을 다시 로드하므로 활성화 동안 설정은 그대로다
   const settings = resolveSettings(options)
   const lookup: Lookup = {
-    withBranch: isActive(settings, 'projectInfo') || isActive(settings, 'projectName'),
+    withBranch: isActive(settings, 'projectInfo') || isActive(settings, 'projectName') || isActive(settings, 'worktree'),
+    withWorktree: isActive(settings, 'worktree'),
     withRepo: isActive(settings, 'repoInfo'),
     cache: new Map(),
   }
@@ -67,9 +68,10 @@ export function register(on: On, options: PluginOptions) {
 
     const entry = lookup.cache.get(root)
     const branch = entry?.branch ?? ''
+    const worktree = entry?.worktree ?? ''
     const repoSlug = entry?.repoSlug ?? null
     const now = await $.clock.now()
-    const snapshot = { usage, model, root, branch, repoSlug, homes, language, now }
+    const snapshot = { usage, model, root, branch, worktree, repoSlug, homes, language, now }
 
     if (e.surface !== 'terminal') {
       const appRows = buildAppRows(snapshot, settings)
@@ -149,7 +151,12 @@ async function refreshRoot($: EngineInterface, lookup: Lookup) {
   if (cached?.pending) return cached.pending
   if (cached && now - cached.checkedAt < LOOKUP_TTL_MS) return
 
-  const entry: RootEntry = { branch: cached?.branch ?? '', repoSlug: cached?.repoSlug ?? null, checkedAt: now }
+  const entry: RootEntry = {
+    branch: cached?.branch ?? '',
+    worktree: cached?.worktree ?? '',
+    repoSlug: cached?.repoSlug ?? null,
+    checkedAt: now,
+  }
   lookup.cache.set(key, entry)
   entry.pending = readRoot($, lookup, key, entry)
   await entry.pending
@@ -158,7 +165,13 @@ async function refreshRoot($: EngineInterface, lookup: Lookup) {
 
 // 실패는 빈 값으로 남겨 TTL이 지날 때까지 다시 시도하지 않는다
 async function readRoot($: EngineInterface, lookup: Lookup, dir: string, entry: RootEntry) {
-  if (lookup.withBranch) entry.branch = await readBranch($, dir)
+  // git 둘을 차례로 돌리면 첫 그리기가 그만큼 늦어진다
+  const [branch, worktree] = await Promise.all([
+    lookup.withBranch ? readBranch($, dir) : '',
+    lookup.withWorktree ? readWorktree($, dir) : '',
+  ])
+  entry.branch = branch
+  entry.worktree = worktree
   if (lookup.withRepo) entry.repoSlug = await readRepo($)
 }
 
@@ -183,6 +196,18 @@ async function readBranch($: EngineInterface, dir: string): Promise<string> {
     return r.exitCode === 0 ? r.stdout.trim() : ''
   } catch {
     // 실행이 거부되거나 시간을 넘겨도 band는 브랜치 괄호 없이 그린다
+    return ''
+  }
+}
+
+async function readWorktree($: EngineInterface, dir: string): Promise<string> {
+  try {
+    // --path-format이 없으면 하위 폴더에서 두 git-dir이 절대·상대 경로로 갈려 같은 저장소도 달라 보인다
+    const argv = ['git', 'rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir', '--show-toplevel']
+    const r = await $.process.run(argv, { cwd: dir, timeoutMs: 2000 })
+    return r.exitCode === 0 ? parseWorktreeName(r.stdout) : ''
+  } catch {
+    // 읽지 못하면 worktree 위젯은 브랜치를 보인다
     return ''
   }
 }

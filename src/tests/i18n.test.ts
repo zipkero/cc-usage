@@ -106,6 +106,7 @@ describe('rate limit 위젯 언어', () => {
       model: 'claude-opus-5-5',
       root: '/work/cc-usage',
       branch: 'main',
+      worktree: '',
       repoSlug: null,
       homes: [],
       language,
