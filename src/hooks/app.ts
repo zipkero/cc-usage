@@ -5,7 +5,7 @@ import type { ThemeKey } from 'claude-code'
 import { formatTimeRemaining } from './i18n'
 import type { Settings } from './settings'
 import { percentRole, tokenRole } from './themes'
-import { formatTokens, RATE_LIMIT_KINDS, renderWidget, type Snapshot } from './widgets'
+import { formatTokens, promptCacheStatus, RATE_LIMIT_KINDS, renderWidget, type Snapshot } from './widgets'
 
 // color가 없으면 흐린 기본 글자색이다
 export type AppMeter = {
@@ -46,6 +46,10 @@ export function buildAppRows(s: Snapshot, settings: Settings): AppItem[][] {
           if (percent === undefined || tokens === undefined) return [meter('', percent ?? null, '', settings.appBarWidth)]
           const noteColor = LEVEL_COLORS[tokenRole(tokens)]
           return [{ ...meter('', percent, formatTokens(tokens), settings.appBarWidth), ...(noteColor && { noteColor }) }]
+        }
+        if (id === 'promptCache') {
+          const cache = promptCacheStatus(s)
+          return cache ? [{ kind: 'text', text: cache.text, ...(cache.isLow && { color: LEVEL_COLORS.warning }) }] : []
         }
         const def = RATE_LIMIT_KINDS[id]
         if (def) {
