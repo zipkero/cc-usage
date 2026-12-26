@@ -8,7 +8,7 @@ import { percentRole, resolveTheme, type Role, type Theme, tokenRole } from './t
 import { wrapLine } from './width'
 
 // session.measure 입력에는 startedAt이 없어 SessionUsage 전체를 담을 수 없다
-export type Figures = Pick<SessionUsage, 'context' | 'rateLimits' | 'cost' | 'promptCache'>
+export type Figures = Pick<SessionUsage, 'context' | 'rateLimits' | 'cost'>
 
 export type Snapshot = {
   usage: Figures | null
@@ -74,10 +74,6 @@ export function renderWidget(id: WidgetId, s: Snapshot, settings: Settings): Par
       return s.model ? modelWidget(s.model, theme) : null
     case 'context':
       return s.usage ? contextWidget(s.usage, settings.contextBarWidth, theme) : null
-    case 'promptCache': {
-      const cache = promptCacheStatus(s)
-      return cache && [paint(cache.text, theme, cache.isLow ? 'warning' : 'secondary')]
-    }
     case 'cost':
       return s.usage?.cost ? [paint(formatCost(s.usage.cost.usd), theme, 'accent')] : null
     case 'rateLimit5h':
@@ -139,21 +135,6 @@ function contextWidget(u: Figures, width: number, theme: Theme): Part[] {
     parts.push(paint(' ' + formatTokens(tokens), theme, tokenRole(tokens)))
   }
   return parts
-}
-
-const CACHE_TTL_MS = { '5m': 5 * 60_000, '1h': 60 * 60_000 } as const
-// 5분 캐시는 1분, 1시간 캐시는 12분 남았을 때부터 경고한다 — 30초 갱신 주기로도 5분 캐시의 경고를 놓치지 않는 비율이다
-const CACHE_LOW_RATIO = 0.2
-
-// 문구는 language 설정과 상관없이 영어다.
-// isWarm은 usage를 읽은 시점의 값이라 쓰지 않고, 그리는 시각과 expiresAt을 비교한다
-export function promptCacheStatus(s: Snapshot): { text: string; isLow: boolean } | null {
-  const cache = s.usage?.promptCache
-  if (cache?.expiresAt === undefined) return null
-  const left = cache.expiresAt - s.now
-  if (left <= 0) return { text: 'cache expired', isLow: true }
-  const remaining = formatTimeRemaining(left, 'en') || '<1m'
-  return { text: 'cache ' + remaining, isLow: left <= CACHE_TTL_MS[cache.ttl] * CACHE_LOW_RATIO }
 }
 
 // render.go의 renderProgressBar와 같은 칸 수 — 채운 칸은 round(percent/100*width)를 0..width로 자른다.
