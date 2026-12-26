@@ -50,7 +50,7 @@ export function register(on: On, options: PluginOptions) {
 
   // 턴이 끝날 때마다, 그리고 rate limit이 1포인트 움직일 때 발생한다
   on('session.measure', async ($, e, next) => {
-    usage = { context: e.context, rateLimits: e.rateLimits, cost: e.cost, promptCache: e.promptCache }
+    usage = { context: e.context, rateLimits: e.rateLimits, cost: e.cost }
     $.ui.invalidate('ui.render')
     return next(e)
   })

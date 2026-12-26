@@ -23,9 +23,9 @@ describe('parseWidgetTokens', () => {
     expect(parseWidgetTokens('N model C')).toEqual([['projectName', 'model', 'context']])
   })
 
-  test('preset 문자 11개를 모두 매핑한다', () => {
-    expect(parseWidgetTokens('PNGWMCK$R7L')).toEqual([
-      ['projectInfo', 'projectName', 'repoInfo', 'worktree', 'model', 'context', 'promptCache', 'cost', 'rateLimit5h', 'rateLimit7d', 'spendLimit'],
+  test('preset 문자 10개를 모두 매핑한다', () => {
+    expect(parseWidgetTokens('PNGWMC$R7L')).toEqual([
+      ['projectInfo', 'projectName', 'repoInfo', 'worktree', 'model', 'context', 'cost', 'rateLimit5h', 'rateLimit7d', 'spendLimit'],
     ])
   })
 

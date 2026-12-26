@@ -18,13 +18,12 @@ export type WidgetId =
   | 'worktree'
   | 'model'
   | 'context'
-  | 'promptCache'
   | 'cost'
   | 'rateLimit5h'
   | 'rateLimit7d'
   | 'spendLimit'
 
-// Go 판 presetCharToWidget과 같은 문자에 spend(L), worktree(W), promptCache(K)를 더했다.
+// Go 판 presetCharToWidget과 같은 문자에 spend(L)와 worktree(W)를 더했다.
 // Go 판에서 버린 f T E #와 재사용 금지 문자 S V a D B H F는 넣지 않아 무시된다.
 const PRESET_CHARS: Readonly<Record<string, WidgetId>> = {
   P: 'projectInfo',
@@ -33,7 +32,6 @@ const PRESET_CHARS: Readonly<Record<string, WidgetId>> = {
   W: 'worktree',
   M: 'model',
   C: 'context',
-  K: 'promptCache',
   $: 'cost',
   R: 'rateLimit5h',
   '7': 'rateLimit7d',
@@ -46,7 +44,7 @@ const WIDGET_IDS: ReadonlySet<string> = new Set<string>(Object.values(PRESET_CHA
 export const DEFAULT_LAYOUT = 'NMC$R7L'
 
 // 앱에서는 사용량만 그린다 — 프로젝트·모델까지 늘어놓으면 한도 경고가 묻힌다
-export const DEFAULT_APP_LAYOUT = 'KCR7L$'
+export const DEFAULT_APP_LAYOUT = 'CR7L$'
 
 // Go 판 config.go의 separator 선택지와 같다
 export const SEPARATOR_NAMES = ['pipe', 'dot', 'arrow', 'space'] as const

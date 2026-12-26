@@ -1,6 +1,6 @@
 # cc-usage
 
-Claude Code 프롬프트 위 band에 프로젝트·모델·컨텍스트·프롬프트 캐시·비용·rate limit을 표시하는 Claude Code [mod](https://code.claude.com/docs/en/plugins/mods/overview)다.
+Claude Code 프롬프트 위 band에 프로젝트·모델·컨텍스트·비용·rate limit을 표시하는 Claude Code [mod](https://code.claude.com/docs/en/plugins/mods/overview)다.
 
 ```
 cc-usage (main) │ ◆ claude-opus-5-5 │ ██░░░░░░ 30% 60K │ $1.25 │ 5h: 7% (2h 25m) │ 7d: 23% (4d 5h)
@@ -37,7 +37,6 @@ v0.6.0부터 그 바이너리가 배포되지 않으므로, `settings.json`에�
 | `worktree` | `W` | 연결된 git worktree의 이름 (브랜치), 아니면 브랜치만 | `git rev-parse`, `git branch --show-current` | 둘 다 읽을 수 없으면 생략 |
 | `model` | `M` | 모델 id | `$.session.model()` | 앞 기호: opus `◆`, sonnet `◇`, haiku `○`, fable `◈`, mythos `◎`, 그 밖 `●` |
 | `context` | `C` | 컨텍스트 막대·퍼센트·토큰 수 | `$.session.usage().context` | 첫 응답 전에는 빈 막대와 `-` |
-| `promptCache` | `K` | 프롬프트 캐시가 만료되기까지 남은 시간(`cache 48m`), 만료되면 `cache expired` | `$.session.usage().promptCache` | `language`와 상관없이 영어로 보인다. 캐시된 것이 없으면 생략. 캐시 수명(5분·1시간)의 20% 이하로 남거나 만료되면 warning 색 |
 | `cost` | `$` | 세션 누적 비용 | `$.session.usage().cost` | |
 | `rateLimit5h` | `R` | 5시간 rate limit | `$.session.usage().rateLimits` | 구독·gateway 사용자만. 리셋까지 남은 시간 포함 |
 | `rateLimit7d` | `7` | 7일 rate limit | 위와 같음 | 위와 같음 |
@@ -68,7 +67,7 @@ v0.6.0부터 그 바이너리가 배포되지 않으므로, `settings.json`에�
 | 키 | 기본값 | 설명 |
 |----|--------|------|
 | `layout` | `NMC$R7L` | 줄마다 그릴 위젯. 줄은 `\|`로, 줄 안의 토큰은 쉼표나 공백으로 나눈다. 토큰이 위젯 ID면 그 위젯이고, 아니면 글자마다 위 표의 문자로 읽는다. 모르는 글자는 무시하고, 결과가 비면 기본값을 쓴다. 예: `PMC$\|R7L`, `projectInfo, model \| rateLimit5h rateLimit7d` |
-| `appLayout` | `KCR7L$` | 터미널이 아닌 화면에 그릴 위젯. 적는 법은 `layout`과 같다. `theme`, `colorScheme`은 이 화면에 적용되지 않고 색은 앱의 테마를 따른다 |
+| `appLayout` | `CR7L$` | 터미널이 아닌 화면에 그릴 위젯. 적는 법은 `layout`과 같다. `theme`, `colorScheme`은 이 화면에 적용되지 않고 색은 앱의 테마를 따른다 |
 | `disabledWidgets` | (없음) | `layout`이나 `appLayout`에 있어도 숨길 위젯. 문자나 위젯 ID를 쉼표·공백·`\|`로 나눠 적는다. 예: `$, rateLimit7d` |
 | `theme` | `default` | `default`, `minimal`, `catppuccin`, `dracula`, `gruvbox`, `nord`, `tokyoNight`, `solarized` |
 | `colorScheme` | `dark` | `default` 테마의 색을 맞출 배경. `dark`(파스텔), `light`(같은 색조의 진한 색) |
